@@ -11,6 +11,16 @@ Started at v3.0.0 rather than v1.0.0 — this fork's git history carries
 upstream's own release tags up through v2.1.5, so anything in the v1.x/v2.x
 range would collide with an existing tag.
 
+## v26.12.25
+
+### Added
+
+- The frontend's Playwright tests can run in Safari's engine (WebKit) or Firefox: `TEST_BROWSER=webkit` (or `firefox`) picks the engine, and `TEST_PORT` / `TEST_HOST` point the run at a dev server that's already running, for example one on Windows from inside WSL. Chromium stays the default and what CI runs. CONTRIBUTING's new "Tests in Safari's engine (WebKit) on Windows" section explains the WSL setup
+
+### Changed
+
+- The docs' dark-mode test skips one check in WebKit: Safari still downloads lazy images that are `display: none`, so the hidden light copies of the pin and gist previews are fetched there. Visitors still see the right copy. Its other checks run in both engines
+
 ## v26.11.15
 
 ### Changed
