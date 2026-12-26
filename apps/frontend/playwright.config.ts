@@ -8,7 +8,26 @@ import { defineConfig, devices } from "@playwright/test";
 // import path from 'path';
 // dotenv.config({ path: path.resolve(__dirname, '.env') });
 
-const baseURL = "http://localhost:4321/frontend/";
+// TEST_BROWSER picks the engine: chromium (the default, and what CI runs), webkit (Safari's engine) or firefox.
+// TEST_PORT picks the dev server's port (default 4321). A dev server already running there is reused (outside CI).
+// See CONTRIBUTING.md, "Safari's engine (WebKit) on Windows".
+const BROWSER = process.env["TEST_BROWSER"] ?? "chromium";
+const DEVICES: Record<string, string> = {
+  chromium: "Desktop Chrome",
+  webkit: "Desktop Safari",
+  firefox: "Desktop Firefox",
+};
+const DEVICE = DEVICES[BROWSER];
+if (!DEVICE) {
+  throw new Error(
+    `TEST_BROWSER must be chromium, webkit or firefox, not "${BROWSER}"`,
+  );
+}
+const PORT = Number(process.env["TEST_PORT"] ?? 4321);
+// TEST_HOST: where the dev server is (default localhost). From WSL, the Windows host's address lets the
+// WebKit run reuse a dev server started on Windows, as WSL can't run this Windows install's native packages.
+const HOST = process.env["TEST_HOST"] ?? "localhost";
+const baseURL = `http://${HOST}:${PORT}/frontend/`;
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -39,19 +58,9 @@ export default defineConfig({
   /* Configure projects for major browsers */
   projects: [
     {
-      name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      name: BROWSER,
+      use: { ...devices[DEVICE] },
     },
-
-    // {
-    //   name: "firefox",
-    //   use: { ...devices["Desktop Firefox"] },
-    // },
-
-    // {
-    //   name: "webkit",
-    //   use: { ...devices["Desktop Safari"] },
-    // },
 
     /* Test against mobile viewports. */
     // {
@@ -76,7 +85,7 @@ export default defineConfig({
 
   /* Run your local dev server before starting the tests */
   webServer: {
-    command: "pnpm run dev",
+    command: `pnpm run dev --port ${PORT}`,
     url: baseURL,
     reuseExistingServer: !process.env["CI"],
     // `astro dev` detaches itself in an AI-agent shell, which reads as exiting early.
